@@ -51,6 +51,132 @@ const filterButtons = document.querySelectorAll(".filter-btn");
 let activeCategory = "All";
 
 
+
+// =========================================
+// CINEMATIC MENU SHOWCASE
+// =========================================
+
+let visibleShowcaseProducts = [];
+let activeShowcaseProductId = null;
+let showcaseTransitionVersion = 0;
+
+const showcaseImage = document.getElementById("showcase-main-image");
+const showcaseCategory = document.getElementById("showcase-main-category");
+const showcaseName = document.getElementById("showcase-main-name");
+const showcaseDescription = document.getElementById("showcase-main-description");
+const showcasePrice = document.getElementById("showcase-main-price");
+
+const showcaseCurrentNumber = document.getElementById("showcase-current-number");
+const showcaseTotalNumber = document.getElementById("showcase-total-number");
+
+const showcaseThumbnails = document.getElementById("showcase-thumbnails");
+
+
+// SELECT MAIN PRODUCT
+
+function selectShowcaseProduct(productId) {
+
+    const product = visibleShowcaseProducts.find(
+        item => item.id === productId
+    );
+
+    if (!product) return;
+
+    activeShowcaseProductId = product.id;
+
+    const productIndex = visibleShowcaseProducts.findIndex(
+        item => item.id === product.id
+    );
+
+    // Cinematic image transition
+
+    if (showcaseImage) {
+
+        const version = ++showcaseTransitionVersion;
+
+        showcaseImage.classList.add("changing");
+
+        window.setTimeout(() => {
+
+            if (version !== showcaseTransitionVersion) return;
+
+            showcaseImage.onload = () => {
+                showcaseImage.classList.remove("changing");
+            };
+
+            showcaseImage.onerror = () => {
+                showcaseImage.classList.remove("changing");
+            };
+
+            showcaseImage.src = product.image;
+            showcaseImage.alt = product.name;
+
+            if (showcaseImage.complete) {
+                showcaseImage.classList.remove("changing");
+            }
+
+        }, 180);
+    }
+
+    // Product information
+
+    if (showcaseCategory) {
+        showcaseCategory.textContent = product.category;
+    }
+
+    if (showcaseName) {
+        showcaseName.textContent = product.name;
+    }
+
+    if (showcaseDescription) {
+        showcaseDescription.textContent =
+            product.description ||
+            `Discover our ${product.name}, thoughtfully prepared for you.`;
+    }
+
+    if (showcasePrice) {
+        showcasePrice.textContent = formatPrice(product.price);
+    }
+
+    // Keep the main product connected to the existing cart
+
+    const mainProduct = document.querySelector(".showcase-main-product");
+
+    if (mainProduct) {
+        mainProduct.dataset.productId = product.id;
+    }
+
+    // Product counter
+
+    if (showcaseCurrentNumber) {
+        showcaseCurrentNumber.textContent =
+            String(productIndex + 1).padStart(2, "0");
+    }
+
+    if (showcaseTotalNumber) {
+        showcaseTotalNumber.textContent =
+            String(visibleShowcaseProducts.length).padStart(2, "0");
+    }
+
+    // Active thumbnail
+
+    if (showcaseThumbnails) {
+
+        showcaseThumbnails
+            .querySelectorAll(".showcase-thumbnail")
+            .forEach(button => {
+
+                button.classList.toggle(
+                    "active",
+                    Number(button.dataset.productId) === product.id
+                );
+
+            });
+
+    }
+}
+
+
 // DISPLAY PRODUCTS
 
 function displayProducts() {
@@ -73,30 +199,9 @@ function displayProducts() {
         return matchesCategory && matchesSearch;
     });
 
-    menuGrid.innerHTML = filteredProducts.map(product => `
-        <div class="product-card">
+    visibleShowcaseProducts = filteredProducts;
 
-            <button
-                class="product-add"
-                data-product-id="${product.id}"
-                aria-label="Add ${product.name} to your tray"
-            >
-                <img
-                    src="${product.image}"
-                    alt="${product.name}"
-                    loading="lazy"
-                >
-                <span class="add-indicator">+</span>
-            </button>
-
-            <div class="product-info">
-                <h3>${product.name}</h3>
-                <p>${product.category}</p>
-                <span>${formatPrice(product.price)}</span>
-            </div>
-
-        </div>
-    `).join("");
+    // No results
 
     if (menuNoResults) {
         menuNoResults.classList.toggle(
@@ -104,8 +209,218 @@ function displayProducts() {
             filteredProducts.length === 0
         );
     }
+
+    menuGrid.style.display =
+        filteredProducts.length === 0 ? "none" : "";
+
+    if (filteredProducts.length === 0) {
+
+        activeShowcaseProductId = null;
+
+        if (showcaseThumbnails) {
+            showcaseThumbnails.innerHTML = "";
+        }
+
+        return;
+    }
+
+    // Keep selected product if it still matches the filters
+
+    let selectedProduct = filteredProducts.find(
+        product => product.id === activeShowcaseProductId
+    );
+
+    if (!selectedProduct) {
+        selectedProduct = filteredProducts[0];
+    }
+
+    // Generate all visible thumbnails
+
+    if (showcaseThumbnails) {
+
+        showcaseThumbnails.innerHTML = filteredProducts.map(product => `
+
+            <button
+                type="button"
+                class="showcase-thumbnail"
+                data-product-id="${product.id}"
+                aria-label="View ${product.name}"
+                title="${product.name}"
+            >
+
+                <img
+                    src="${product.image}"
+                    alt="${product.name}"
+                    loading="lazy"
+                >
+
+                <span>${product.name}</span>
+
+            </button>
+
+        `).join("");
+
+    }
+
+    // Display selected product
+
+    selectShowcaseProduct(selectedProduct.id);
 }
 
+
+// THUMBNAIL SELECTION
+
+if (showcaseThumbnails) {
+
+    showcaseThumbnails.addEventListener("click", event => {
+
+        const thumbnail = event.target.closest(".showcase-thumbnail");
+
+        if (!thumbnail) return;
+
+        const productId = Number(thumbnail.dataset.productId);
+
+        selectShowcaseProduct(productId);
+
+    });
+
+}
+
+
+// ADD MAIN PRODUCT TO CART
+
+const showcaseOrderButton = document.querySelector(".showcase-order-btn");
+
+if (showcaseOrderButton) {
+
+    showcaseOrderButton.addEventListener("click", () => {
+
+        if (activeShowcaseProductId === null) return;
+
+        addToCart(activeShowcaseProductId);
+
+    });
+
+}
+
+// =========================================
+// SHOWCASE EXTRAS: glow, steam, tilt, swipe
+// =========================================
+
+const showcaseStage = document.querySelector(".showcase-stage");
+const showcaseVisual = document.querySelector(".showcase-visual");
+const showcaseTilt = document.querySelector(".showcase-tilt");
+const showcaseSteam = document.getElementById("showcase-steam");
+
+// ---- Glow + steam per drink ----
+
+const categoryGlow = {
+    "Coffee": "rgba(185, 149, 98, 0.24)",
+    "Cold Drinks": "rgba(110, 165, 195, 0.22)",
+    "Signature Drinks": "rgba(190, 105, 70, 0.22)"
+};
+
+function applyShowcaseMood(product) {
+    // لون خاص لمنتج معيّن: أضف glow: "rgba(...)" داخل المنتج في products.js
+    const glow = product.glow || categoryGlow[product.category] || "rgba(185, 149, 98, 0.13)";
+    if (showcaseStage) showcaseStage.style.setProperty("--glow", glow);
+
+    // ساخن أو بارد: أضف hot: true/false داخل المنتج لتتجاوز التخمين التلقائي
+    const isHot = product.hot ?? !(
+        product.category === "Cold Drinks" ||
+        /iced|cold|frapp|smoothie|juice|shake/i.test(product.name)
+    );
+    if (showcaseSteam) showcaseSteam.classList.toggle("on", isHot);
+}
+
+// ---- 3D tilt ----
+
+const clamp = (value, limit = 1) => Math.max(-limit, Math.min(limit, value));
+
+function setTilt(x, y) {
+    if (!showcaseTilt) return;
+    showcaseTilt.style.setProperty("--ry", `${x * 14}deg`);
+    showcaseTilt.style.setProperty("--rx", `${-y * 12}deg`);
+}
+
+// ---- Swipe between drinks ----
+
+function stepShowcase(direction) {
+    const list = visibleShowcaseProducts;
+    if (list.length < 2) return;
+
+    const index = list.findIndex(p => p.id === activeShowcaseProductId);
+    const next = list[(index + direction + list.length) % list.length];
+
+    selectShowcaseProduct(next.id);
+
+    const activeThumb = showcaseThumbnails &&
+        showcaseThumbnails.querySelector(".showcase-thumbnail.active");
+    if (activeThumb) {
+        activeThumb.scrollIntoView({
+            behavior: "smooth",
+            inline: "center",
+            block: "nearest"
+        });
+    }
+}
+
+if (showcaseStage && showcaseVisual && showcaseTilt) {
+
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+
+    showcaseStage.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "mouse") return;
+        dragging = true;
+        startX = event.clientX;
+        startY = event.clientY;
+    });
+
+    showcaseStage.addEventListener("pointermove", (event) => {
+
+        if (event.pointerType === "mouse") {
+            const rect = showcaseVisual.getBoundingClientRect();
+            setTilt(
+                clamp(((event.clientX - rect.left) / rect.width - 0.5) * 2),
+                clamp(((event.clientY - rect.top) / rect.height - 0.5) * 2)
+            );
+            return;
+        }
+
+        // Finger: the cup leans slightly while dragging
+        if (dragging) {
+            setTilt(clamp((event.clientX - startX) / 160), 0);
+        }
+    });
+
+    function endDrag(event) {
+        if (dragging) {
+            const dx = event.clientX - startX;
+            const dy = event.clientY - startY;
+
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                stepShowcase(dx < 0 ? 1 : -1);
+            }
+        }
+        dragging = false;
+        setTilt(0, 0);
+    }
+
+    showcaseStage.addEventListener("pointerup", endDrag);
+    showcaseStage.addEventListener("pointercancel", endDrag);
+    showcaseStage.addEventListener("pointerleave", () => {
+        if (!dragging) setTilt(0, 0);
+    });
+
+    // Optional: keyboard arrows
+    document.addEventListener("keydown", (event) => {
+        if (event.target.closest("input, textarea")) return;
+        if (event.key === "ArrowRight") stepShowcase(1);
+        if (event.key === "ArrowLeft") stepShowcase(-1);
+    });
+}
 
 // CATEGORY FILTERS
 
@@ -247,19 +562,16 @@ function closeProductModal() {
 if (menuGrid) {
 
     menuGrid.addEventListener("click", (event) => {
+    const addButton = event.target.closest(".product-add");
+    if (!addButton) return;
 
-        const productImage = event.target.closest(".product-add img");
+    if (event.target.closest(".product-add img")) return;
 
-        if (!productImage) return;
+    // الزر السينمائي له مستمع خاص به
+    if (event.target.closest(".showcase-order-btn")) return;
 
-        const productButton = productImage.closest(".product-add");
-
-        const productId = Number(productButton.dataset.productId);
-
-        openProductModal(productId);
-
-    });
-
+    addToCart(Number(addButton.dataset.productId));
+});
 }
 
 

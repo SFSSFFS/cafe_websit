@@ -2169,3 +2169,362 @@ a {
     }
 
 }
+
+
+/* =========================================
+   CINEMATIC MENU SHOWCASE
+========================================= */
+
+.menu-showcase {
+    width: 100%;
+    margin-top: 55px;
+}
+
+/* Main display */
+
+.showcase-stage {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 7%;
+    min-height: 480px;
+    padding: 35px 5%;
+    background:
+        radial-gradient(
+            ellipse at 30% 50%,
+            rgba(185, 149, 98, 0.13),
+            transparent 65%
+        ),
+        #211C18;
+    border: 1px solid rgba(185, 149, 98, 0.16);
+    overflow: hidden;
+}
+
+/* Main product image */
+
+.showcase-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+}
+
+.showcase-main-product {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    height: 390px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.showcase-main-product img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 25px 30px rgba(0, 0, 0, 0.35));
+    transition: opacity 0.35s ease, transform 0.5s ease;
+}
+
+.showcase-main-product img.changing {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+}
+
+/* Order button */
+
+.showcase-order-btn {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 13px 22px;
+    background: var(--gold);
+    color: var(--obsidian);
+    border: none;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: 0.3s ease;
+    white-space: nowrap;
+}
+
+.showcase-order-btn:hover {
+    background: var(--ivory);
+    transform: translateX(-50%) translateY(-3px);
+}
+
+.showcase-order-btn span {
+    font-size: 19px;
+}
+
+/* Product information */
+
+.showcase-info {
+    max-width: 430px;
+}
+
+.showcase-category {
+    display: block;
+    margin-bottom: 22px;
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.showcase-info h3 {
+    margin: 0 0 18px;
+    color: var(--ivory);
+    font-family: inherit;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 500;
+    line-height: 1.15;
+    transition: opacity 0.3s ease;
+}
+
+.showcase-info p {
+    max-width: 360px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.showcase-price {
+    margin-top: 28px;
+    color: var(--gold);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.showcase-counter {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 38px;
+    color: var(--ivory);
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.showcase-counter-line {
+    width: 65px;
+    height: 1px;
+    background: var(--gold);
+}
+
+/* Horizontal thumbnails */
+
+.showcase-thumbnails {
+    display: flex;
+    gap: 18px;
+    margin-top: 35px;
+    padding: 10px 2px 22px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold) #211C18;
+}
+
+.showcase-thumbnail {
+    position: relative;
+    flex: 0 0 115px;
+    height: 125px;
+    padding: 8px;
+    background: #211C18;
+    border: 1px solid rgba(185, 149, 98, 0.15);
+    cursor: pointer;
+    opacity: 0.65;
+    transition: 0.3s ease;
+}
+
+.showcase-thumbnail:hover,
+.showcase-thumbnail.active {
+    opacity: 1;
+    border-color: var(--gold);
+    transform: translateY(-5px);
+}
+
+.showcase-thumbnail img {
+    width: 100%;
+    height: 82px;
+    object-fit: contain;
+}
+
+.showcase-thumbnail span {
+    display: block;
+    margin-top: 5px;
+    color: var(--ivory);
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+    .showcase-stage {
+        gap: 4%;
+        padding: 30px 3%;
+    }
+
+    .showcase-main-product {
+        height: 320px;
+    }
+
+    .showcase-info h3 {
+        font-size: 34px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .menu-showcase {
+        margin-top: 30px;
+    }
+
+    .showcase-stage {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 20px 18px 30px;
+    }
+
+    .showcase-main-product {
+        height: 290px;
+    }
+
+    .showcase-info {
+        max-width: 100%;
+        text-align: center;
+    }
+
+    .showcase-info p {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .showcase-counter {
+        justify-content: center;
+        margin-top: 25px;
+    }
+
+    .showcase-thumbnail {
+        flex-basis: 95px;
+        height: 110px;
+    }
+
+    .showcase-thumbnail img {
+        height: 70px;
+    }
+
+    .showcase-thumbnails {
+        gap: 12px;
+        margin-top: 22px;
+    }
+}
+
+#menu-preview-grid.menu-showcase {
+    display: block;
+    grid-template-columns: none;
+    gap: 0;
+    text-align: left;
+}
+
+.showcase-info { min-width: 0; }
+/* ===== Glow that changes per drink ===== */
+@property --glow {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(185, 149, 98, 0.13);
+}
+
+.showcase-stage {
+    background:
+        radial-gradient(ellipse at 30% 50%, var(--glow), transparent 65%),
+        #211C18;
+    transition: --glow 0.8s ease;
+    touch-action: pan-y;          /* يسمح بالسحب الأفقي لنا والعمودي للصفحة */
+}
+
+/* ===== 3D tilt ===== */
+.showcase-visual { perspective: 900px; }
+
+.showcase-tilt {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.25s ease-out;
+    will-change: transform;
+}
+
+.showcase-tilt img {
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* ===== Steam ===== */
+.steam {
+    position: absolute;
+    left: 50%;
+    top: 12%;                     /* عدّل الرقم ليطابق مكان فوهة الكوب */
+    width: 90px;
+    height: 110px;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: space-around;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+.steam.on { opacity: 1; }
+
+.steam span {
+    width: 14px;
+    height: 70px;
+    border-radius: 50%;
+    background: rgba(233, 224, 210, 0.35);
+    filter: blur(10px);
+    opacity: 0;
+    animation: steamRise 3.2s ease-in infinite;
+}
+
+.steam span:nth-child(2) { height: 90px; animation-delay: 1s; }
+.steam span:nth-child(3) { animation-delay: 2s; }
+
+@keyframes steamRise {
+    0%   { transform: translateY(40px) scaleX(1); opacity: 0; }
+    30%  { opacity: 0.8; }
+    100% { transform: translateY(-40px) translateX(10px) scaleX(2.2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .steam span { animation: none; }
+    .showcase-tilt { transition: none; }
+}
+@media (min-width: 901px) {
+    .showcase-stage {
+        min-height: 0;
+        padding: 20px 5%;
+    }
+
+    .showcase-main-product {
+        height: min(390px, 45vh);
+    }
+
+    .showcase-thumbnails {
+        margin-top: 20px;
+    }
+}

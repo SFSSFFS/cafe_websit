@@ -205,15 +205,65 @@
     </div>
 
 
-    <!-- PRODUCTS -->
+   
+<!-- CINEMATIC MENU SHOWCASE -->
 
-    <div id="menu-preview-grid"></div>
+<!-- CINEMATIC MENU SHOWCASE -->
+<div id="menu-preview-grid" class="menu-showcase">
 
-    <p class="menu-no-results" id="menuNoResults">
-        No drinks found. Try another search.
-    </p>
+    <!-- MAIN PRODUCT DISPLAY -->
+    <div class="showcase-stage">
 
-</section>
+        <div class="showcase-visual">
+
+            <div class="product-add showcase-main-product" data-product-id="">
+
+                <div class="showcase-tilt">
+                    <img id="showcase-main-image" src="" alt="Selected coffee drink">
+
+                    <div class="steam" id="showcase-steam" aria-hidden="true">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+
+                <button type="button" class="showcase-order-btn">
+                    Add to Order
+                    <span>+</span>
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- PRODUCT INFORMATION (داخل showcase-stage) -->
+        <div class="showcase-info">
+
+            <span class="showcase-category" id="showcase-main-category">
+                SIGNATURE COFFEE
+            </span>
+
+            <h3 id="showcase-main-name">Discover Your Favourite</h3>
+
+            <p id="showcase-main-description">
+                Exceptional coffee, thoughtfully prepared.
+            </p>
+
+            <div class="showcase-price" id="showcase-main-price">0 RWF</div>
+
+            <div class="showcase-counter">
+                <span id="showcase-current-number">01</span>
+                <span class="showcase-counter-line"></span>
+                <span id="showcase-total-number">12</span>
+            </div>
+
+        </div>
+
+    </div><!-- نهاية showcase-stage -->
+
+    <!-- HORIZONTAL DRINK SELECTOR -->
+    <div class="showcase-thumbnails" id="showcase-thumbnails"></div>
+
+</div>
 
 <!-- =================================
      PRODUCT DETAILS MODAL
