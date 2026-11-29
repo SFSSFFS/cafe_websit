@@ -74,6 +74,37 @@ const showcaseThumbnails = document.getElementById("showcase-thumbnails");
 
 // SELECT MAIN PRODUCT
 
+function swapShowcaseImage(product, direction) {
+    if (!showcaseImage) return;
+
+    const wrap = showcaseImage.parentElement; // .showcase-tilt
+
+    // أول تحميل: بدون حركة
+    if (!showcaseImage.getAttribute("src")) {
+        showcaseImage.src = product.image;
+        showcaseImage.alt = product.name;
+        return;
+    }
+
+    wrap.querySelectorAll(".showcase-ghost").forEach(ghost => ghost.remove());
+
+    // نسخة من الكوب الحالي تخرج
+    const ghost = showcaseImage.cloneNode();
+    ghost.removeAttribute("id");
+    ghost.className = "showcase-ghost";
+    ghost.style.setProperty("--dir", direction);
+    ghost.addEventListener("animationend", () => ghost.remove(), { once: true });
+    wrap.appendChild(ghost);
+
+    // الكوب الجديد يدخل
+    showcaseImage.style.setProperty("--dir", direction);
+    showcaseImage.src = product.image;
+    showcaseImage.alt = product.name;
+    showcaseImage.classList.remove("enter");
+    void showcaseImage.offsetWidth; // إعادة تشغيل الحركة
+    showcaseImage.classList.add("enter");
+}
+
 function selectShowcaseProduct(productId) {
 
     const product = visibleShowcaseProducts.find(
@@ -82,40 +113,29 @@ function selectShowcaseProduct(productId) {
 
     if (!product) return;
 
+    const previousId = activeShowcaseProductId;
     activeShowcaseProductId = product.id;
 
     const productIndex = visibleShowcaseProducts.findIndex(
         item => item.id === product.id
     );
 
-    // Cinematic image transition
+    const previousIndex = visibleShowcaseProducts.findIndex(
+        item => item.id === previousId
+    );
 
-    if (showcaseImage) {
+    // اتجاه الحركة: للأمام أو للخلف
+    const direction = previousIndex === -1 || productIndex >= previousIndex ? 1 : -1;
 
-        const version = ++showcaseTransitionVersion;
+    if (previousId !== product.id) {
+        swapShowcaseImage(product, direction);
 
-        showcaseImage.classList.add("changing");
-
-        window.setTimeout(() => {
-
-            if (version !== showcaseTransitionVersion) return;
-
-            showcaseImage.onload = () => {
-                showcaseImage.classList.remove("changing");
-            };
-
-            showcaseImage.onerror = () => {
-                showcaseImage.classList.remove("changing");
-            };
-
-            showcaseImage.src = product.image;
-            showcaseImage.alt = product.name;
-
-            if (showcaseImage.complete) {
-                showcaseImage.classList.remove("changing");
-            }
-
-        }, 180);
+        const info = document.querySelector(".showcase-info");
+        if (info) {
+            info.classList.remove("swap");
+            void info.offsetWidth;
+            info.classList.add("swap");
+        }
     }
 
     // Product information
